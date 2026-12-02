@@ -1,0 +1,21 @@
+# Сборка
+target/
+out/
+build/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Рабочие базы SQLite (могут содержать контакты) — не публикуются
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+
+# ОС
+.DS_Store
+Thumbs.db
