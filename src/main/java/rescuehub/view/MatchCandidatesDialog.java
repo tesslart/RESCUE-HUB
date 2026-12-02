@@ -24,9 +24,10 @@ public class MatchCandidatesDialog extends JDialog {
         super(owner, "Совпадения для объявления №" + source.id(), ModalityType.APPLICATION_MODAL);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         JPanel root = new JPanel(new BorderLayout(0, 10));
-        root.setBorder(BorderFactory.createEmptyBorder(14, 16, 12, 16));
-        root.add(Theme.label("Кандидаты для: " + source.kind().label().toLowerCase() + " " + source.shortTitle(),
-                Theme.H2, Theme.TEXT), BorderLayout.NORTH);
+        root.setBorder(BorderFactory.createEmptyBorder(18, 22, 16, 22));
+        root.add(Theme.sectionHeader("Кандидаты для объявления №" + source.id(),
+                source.kind().label() + ": " + source.shortTitle() + " · сортировка по убыванию баллов"),
+                BorderLayout.NORTH);
         root.add(list, BorderLayout.CENTER);
         JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         bottom.add(closeButton);

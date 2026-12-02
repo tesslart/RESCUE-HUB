@@ -28,14 +28,14 @@ class MatchListView extends JPanel {
         this.emptyMessage = emptyMessage;
         model = new MatchTableModel(dateColumn);
         table = new JTable(model);
-        table.setRowHeight(28);
+        table.setRowHeight(36);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setFillsViewportHeight(true);
         table.setShowVerticalLines(false);
         table.setGridColor(Theme.BORDER);
         table.getTableHeader().setReorderingAllowed(false);
         table.setDefaultRenderer(MatchStatus.class, new StatusCellRenderer());
-        int[] widths = {60, 330, 330, 150, 60, 150};
+        int[] widths = {60, 310, 310, 175, 60, 150};
         for (int i = 0; i < widths.length; i++) {
             table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
@@ -48,11 +48,15 @@ class MatchListView extends JPanel {
         });
 
         JScrollPane tableScroll = new JScrollPane(table);
-        tableScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, tableScroll, compare);
+        tableScroll.setBorder(BorderFactory.createEmptyBorder());
+        RoundedPanel tableCard = new RoundedPanel(new BorderLayout());
+        tableCard.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+        tableCard.add(tableScroll);
+        compare.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, tableCard, compare);
         split.setBorder(BorderFactory.createEmptyBorder());
         split.setResizeWeight(0.3);
-        split.setDividerLocation(150);
+        split.setDividerLocation(175);
         split.setOpaque(false);
         state = new StatePanel(split);
         add(state, BorderLayout.CENTER);

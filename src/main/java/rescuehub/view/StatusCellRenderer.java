@@ -1,27 +1,28 @@
 package rescuehub.view;
 
-import javax.swing.BorderFactory;
-import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.JTable;
-import javax.swing.table.DefaultTableCellRenderer;
-import java.awt.Color;
+import javax.swing.table.TableCellRenderer;
 import java.awt.Component;
+import java.awt.FlowLayout;
 
-/** Ячейка таблицы со статусом: подпись + значок + цвет. */
-class StatusCellRenderer extends DefaultTableCellRenderer {
+/** Ячейка таблицы со статусом в виде «пилюли»: подпись + значок + цвет. */
+class StatusCellRenderer implements TableCellRenderer {
+
+    private final JPanel holder = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+    private final PillLabel pill = new PillLabel();
+
+    StatusCellRenderer() {
+        holder.add(pill);
+    }
 
     @Override
     public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
                                                    boolean hasFocus, int row, int column) {
-        JLabel l = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+        holder.setBackground(isSelected ? table.getSelectionBackground() : table.getBackground());
         if (value instanceof Enum<?> status) {
-            Color[] colors = Theme.statusColors(status);
-            l.setText(Theme.statusText(status));
-            l.setForeground(colors[1]);
-            l.setBackground(isSelected ? Theme.SELECTION : colors[0]);
-            l.setFont(Theme.BOLD);
+            pill.setStatus(status);
         }
-        l.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
-        return l;
+        return holder;
     }
 }

@@ -2,7 +2,6 @@ package rescuehub.view;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -11,14 +10,12 @@ import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Главное окно: шапка с названием центра и кнопкой «Новое объявление», навигация и разделы в CardLayout. */
+/** Главное окно: шапка с логотипом, навигацией и кнопкой «Новое объявление»; разделы в CardLayout. */
 public class MainFrame extends JFrame {
 
     public static final String DASHBOARD = "dashboard";
@@ -28,7 +25,7 @@ public class MainFrame extends JFrame {
     private final CardLayout cards = new CardLayout();
     private final JPanel content = new JPanel(cards);
     private final Map<String, JToggleButton> navButtons = new LinkedHashMap<>();
-    private final JButton newReportButton = Theme.primaryButton("+ Новое объявление");
+    private final JButton newReportButton = Theme.primaryButton("+  Новое объявление");
     private final JLabel statusBar = Theme.label(" ", Theme.SMALL, Theme.MUTED);
 
     private final DashboardPanel dashboardPanel = new DashboardPanel();
@@ -47,73 +44,55 @@ public class MainFrame extends JFrame {
         root.add(buildHeader(), BorderLayout.NORTH);
 
         content.setOpaque(false);
-        content.setBorder(BorderFactory.createEmptyBorder(16, 20, 8, 20));
+        content.setBorder(BorderFactory.createEmptyBorder(22, 32, 6, 32));
         content.add(dashboardPanel, DASHBOARD);
         content.add(reportsPanel, REPORTS);
         content.add(matchesPanel, MATCHES);
         root.add(content, BorderLayout.CENTER);
 
-        statusBar.setBorder(BorderFactory.createEmptyBorder(4, 20, 8, 20));
-        root.add(statusBar, BorderLayout.SOUTH);
+        JPanel footer = new JPanel(new BorderLayout());
+        footer.setOpaque(false);
+        footer.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER),
+                BorderFactory.createEmptyBorder(8, 32, 10, 32)));
+        footer.add(statusBar, BorderLayout.CENTER);
+        footer.add(Theme.label("RESCUE HUB · Java Swing + SQLite", Theme.SMALL, Theme.MUTED), BorderLayout.EAST);
+        root.add(footer, BorderLayout.SOUTH);
         setContentPane(root);
         showSection(DASHBOARD);
     }
 
     private JPanel buildHeader() {
         JPanel header = new JPanel(new BorderLayout());
-        header.setBackground(Theme.SURFACE);
+        header.setBackground(Theme.BACKGROUND);
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER),
-                BorderFactory.createEmptyBorder(14, 20, 0, 20)));
+                BorderFactory.createEmptyBorder(12, 32, 12, 32)));
 
-        JPanel titles = new JPanel();
-        titles.setOpaque(false);
-        titles.setLayout(new BoxLayout(titles, BoxLayout.Y_AXIS));
-        titles.add(Theme.label("RESCUE HUB", Theme.H1, Theme.ACCENT));
-        titles.add(Theme.label("Волонтёрский центр поиска потерянных животных", Theme.BASE, Theme.MUTED));
+        JLabel logo = new JLabel("<html><span style='color:" + Theme.hex(Theme.MINT) + "'>✦</span>&nbsp;&nbsp;"
+                + "RESCUE <span style='color:" + Theme.hex(Theme.MINT) + "'>HUB</span></html>");
+        logo.setFont(Theme.H2.deriveFont(17f));
+        logo.setForeground(Theme.TEXT);
+        header.add(logo, BorderLayout.WEST);
 
-        JPanel top = new JPanel(new BorderLayout());
-        top.setOpaque(false);
-        top.add(titles, BorderLayout.WEST);
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 6));
-        actions.setOpaque(false);
-        actions.add(newReportButton);
-        top.add(actions, BorderLayout.EAST);
-        header.add(top, BorderLayout.NORTH);
-
-        JPanel nav = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        nav.setOpaque(false);
-        nav.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        right.setOpaque(false);
         ButtonGroup group = new ButtonGroup();
-        addNav(nav, group, DASHBOARD, "Сводка");
-        addNav(nav, group, REPORTS, "Объявления");
-        addNav(nav, group, MATCHES, "Совпадения и история");
-        header.add(nav, BorderLayout.SOUTH);
+        addNav(right, group, DASHBOARD, "Сводка");
+        addNav(right, group, REPORTS, "Объявления");
+        addNav(right, group, MATCHES, "Совпадения");
+        right.add(Box.createHorizontalStrut(18));
+        right.add(newReportButton);
+        header.add(right, BorderLayout.EAST);
         return header;
     }
 
     private void addNav(JPanel nav, ButtonGroup group, String section, String title) {
-        JToggleButton b = new JToggleButton(title);
-        b.setFocusPainted(false);
-        b.setContentAreaFilled(false);
-        b.setOpaque(false);
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        JToggleButton b = Theme.navButton(title);
         b.addActionListener(e -> showSection(section));
-        b.addChangeListener(e -> styleNav(b));
         group.add(b);
         navButtons.put(section, b);
         nav.add(b);
-        nav.add(Box.createHorizontalStrut(4));
-        styleNav(b);
-    }
-
-    private static void styleNav(JToggleButton b) {
-        boolean selected = b.isSelected();
-        b.setForeground(selected ? Theme.ACCENT : Theme.MUTED);
-        b.setFont(selected ? Theme.BOLD : Theme.BASE);
-        b.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 3, 0, selected ? Theme.ACCENT : new Color(0, 0, 0, 0)),
-                BorderFactory.createEmptyBorder(6, 12, 8, 12)));
     }
 
     public void showSection(String section) {

@@ -62,7 +62,7 @@ public class ReportForm extends JDialog {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createEmptyBorder(16, 18, 8, 18));
+        form.setBorder(BorderFactory.createEmptyBorder(20, 24, 8, 24));
         int row = 0;
         row = addRow(form, row, "Тип объявления *", kind, ReportInput.KIND);
         row = addRow(form, row, "Вид животного *", species, ReportInput.SPECIES);
@@ -149,7 +149,7 @@ public class ReportForm extends JDialog {
         c.gridy = row;
         c.anchor = GridBagConstraints.NORTHWEST;
         c.insets = new Insets(6, 0, 0, 12);
-        form.add(Theme.label(title, Theme.BOLD, Theme.TEXT), c);
+        form.add(Theme.label(title, Theme.BOLD, Theme.MUTED), c);
 
         c = new GridBagConstraints();
         c.gridx = 1;

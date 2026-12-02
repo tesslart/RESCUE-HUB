@@ -44,7 +44,9 @@ public class ReportsPanel extends JPanel {
     public ReportsPanel() {
         super(new BorderLayout(0, 10));
         setOpaque(false);
-        add(Theme.label("Каталог объявлений", Theme.H2, Theme.TEXT), BorderLayout.NORTH);
+        add(Theme.sectionHeader("Каталог объявлений",
+                "Поиск по описанию, фильтры по виду, району и статусу. Двойной щелчок открывает подробности."),
+                BorderLayout.NORTH);
         for (ReportKind kind : ReportKind.values()) {
             ReportListPanel list = new ReportListPanel(kind);
             lists.put(kind, list);
@@ -93,36 +95,63 @@ public class ReportsPanel extends JPanel {
         private final ReportKind kind;
         private final JTextField search = new JTextField(18);
         private final JComboBox<Object> district = Combos.withAll("Все районы", District.values());
-        private final JComboBox<Object> species = Combos.withAll("Все виды", Species.values());
+        private final Map<javax.swing.JToggleButton, Species> speciesChips = new java.util.LinkedHashMap<>();
+        private final javax.swing.JToggleButton allSpecies = Theme.chip("Все");
         private final JComboBox<Object> status = Combos.withAll("Все статусы", ReportStatus.values());
         private final JComboBox<String> sort = new JComboBox<>(new String[]{"Сначала новые", "Сначала старые"});
         private final ReportTableModel model = new ReportTableModel();
         private final JTable table = new JTable(model);
         private final JButton openButton = Theme.primaryButton("Подробнее");
-        private final JLabel counter = Theme.label(" ", Theme.SMALL, Theme.MUTED);
+        private final JLabel counter = Theme.caption(" ");
         private final StatePanel state;
         private final Timer searchDelay = new Timer(300, e -> fireFilterChanged());
         private boolean silent;
 
         ReportListPanel(ReportKind kind) {
-            super(new BorderLayout(0, 8));
+            super(new BorderLayout(0, 10));
             this.kind = kind;
-            setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+            setBorder(BorderFactory.createEmptyBorder(14, 0, 0, 0));
             setBackground(Theme.BACKGROUND);
 
-            JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-            filters.setOpaque(false);
-            filters.add(new JLabel("Поиск по описанию:"));
-            filters.add(search);
-            filters.add(district);
-            filters.add(species);
-            filters.add(status);
-            filters.add(sort);
+            search.putClientProperty(com.formdev.flatlaf.FlatClientProperties.PLACEHOLDER_TEXT,
+                    "Найти по описанию: кличка, ошейник, приметы…");
+            search.putClientProperty(com.formdev.flatlaf.FlatClientProperties.TEXT_FIELD_LEADING_ICON,
+                    new com.formdev.flatlaf.icons.FlatSearchIcon());
+            search.putClientProperty(com.formdev.flatlaf.FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
+            Theme.style(search, "arc: 999; margin: 8,12,8,12; font: +1");
+
+            javax.swing.ButtonGroup chipGroup = new javax.swing.ButtonGroup();
+            JPanel chips = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+            chips.setOpaque(false);
+            chips.add(allSpecies);
+            chipGroup.add(allSpecies);
+            allSpecies.setSelected(true);
+            allSpecies.addActionListener(e -> fireFilterChanged());
+            for (Species sp : Species.values()) {
+                javax.swing.JToggleButton chip = Theme.chip(sp.label());
+                speciesChips.put(chip, sp);
+                chipGroup.add(chip);
+                chips.add(chip);
+                chip.addActionListener(e -> fireFilterChanged());
+            }
+            chips.add(javax.swing.Box.createHorizontalStrut(10));
+            chips.add(district);
+            chips.add(status);
+            chips.add(sort);
+            for (JComboBox<?> combo : java.util.List.of(district, status, sort)) {
+                Theme.style(combo, "arc: 999; padding: 4,12,4,8");
+            }
             JButton reset = Theme.secondaryButton("Сбросить");
-            filters.add(reset);
+            chips.add(reset);
+
+            JPanel filters = new JPanel(new BorderLayout(0, 12));
+            filters.setOpaque(false);
+            filters.add(search, BorderLayout.NORTH);
+            filters.add(chips, BorderLayout.CENTER);
+            filters.add(counter, BorderLayout.SOUTH);
             add(filters, BorderLayout.NORTH);
 
-            table.setRowHeight(28);
+            table.setRowHeight(36);
             table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
             table.setAutoCreateRowSorter(false);
             table.setFillsViewportHeight(true);
@@ -135,14 +164,17 @@ public class ReportsPanel extends JPanel {
             }
             table.getTableHeader().setReorderingAllowed(false);
             JScrollPane scroll = new JScrollPane(table);
-            scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-            state = new StatePanel(scroll);
+            scroll.setBorder(BorderFactory.createEmptyBorder());
+            RoundedPanel tableCard = new RoundedPanel(new BorderLayout());
+            tableCard.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+            tableCard.add(scroll);
+            state = new StatePanel(tableCard);
             state.setRetryAction(this::fireFilterChanged);
             add(state, BorderLayout.CENTER);
 
             JPanel bottom = new JPanel(new BorderLayout());
             bottom.setOpaque(false);
-            bottom.add(counter, BorderLayout.WEST);
+            bottom.add(Theme.label("Двойной щелчок по строке — подробности", Theme.SMALL, Theme.MUTED), BorderLayout.WEST);
             bottom.add(openButton, BorderLayout.EAST);
             add(bottom, BorderLayout.SOUTH);
             openButton.setEnabled(false);
@@ -165,7 +197,6 @@ public class ReportsPanel extends JPanel {
                 }
             });
             district.addActionListener(e -> fireFilterChanged());
-            species.addActionListener(e -> fireFilterChanged());
             status.addActionListener(e -> fireFilterChanged());
             sort.addActionListener(e -> fireFilterChanged());
             reset.addActionListener(e -> reset());
@@ -192,16 +223,25 @@ public class ReportsPanel extends JPanel {
         ReportFilter filter() {
             return new ReportFilter(kind, search.getText(),
                     Combos.selected(district, District.class),
-                    Combos.selected(species, Species.class),
+                    selectedSpecies(),
                     Combos.selected(status, ReportStatus.class),
                     sort.getSelectedIndex() == 0);
+        }
+
+        private Species selectedSpecies() {
+            for (Map.Entry<javax.swing.JToggleButton, Species> e : speciesChips.entrySet()) {
+                if (e.getKey().isSelected()) {
+                    return e.getValue();
+                }
+            }
+            return null;
         }
 
         void setStatusFilter(ReportStatus value) {
             silent = true;
             search.setText("");
             district.setSelectedIndex(0);
-            species.setSelectedIndex(0);
+            allSpecies.setSelected(true);
             silent = false;
             status.setSelectedItem(value);
             fireFilterChanged();
@@ -211,7 +251,7 @@ public class ReportsPanel extends JPanel {
             silent = true;
             search.setText("");
             district.setSelectedIndex(0);
-            species.setSelectedIndex(0);
+            allSpecies.setSelected(true);
             status.setSelectedIndex(0);
             sort.setSelectedIndex(0);
             silent = false;
@@ -228,10 +268,10 @@ public class ReportsPanel extends JPanel {
         void showReports(List<Report> reports) {
             Long selectedId = table.getSelectedRow() >= 0 ? model.rowAt(table.getSelectedRow()).id() : null;
             model.setRows(reports);
-            counter.setText("Найдено объявлений: " + reports.size());
+            counter.setText(kind.pluralLabel() + " · найдено объявлений: " + reports.size());
             if (reports.isEmpty()) {
                 boolean filtered = !search.getText().isBlank() || district.getSelectedIndex() > 0
-                        || species.getSelectedIndex() > 0 || status.getSelectedIndex() > 0;
+                        || selectedSpecies() != null || status.getSelectedIndex() > 0;
                 state.showEmpty(filtered
                         ? "По заданным условиям ничего не найдено. Измените фильтры или нажмите «Сбросить»."
                         : "Объявлений пока нет. Создайте первое кнопкой «Новое объявление».");

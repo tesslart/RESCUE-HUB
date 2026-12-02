@@ -32,13 +32,14 @@ public class MatchesPanel extends JPanel {
     private Listener listener;
 
     public MatchesPanel() {
-        super(new BorderLayout(0, 10));
+        super(new BorderLayout(0, 14));
         setOpaque(false);
 
         JPanel head = new JPanel(new BorderLayout());
         head.setOpaque(false);
-        head.add(Theme.label("Совпадения и история", Theme.H2, Theme.TEXT), BorderLayout.WEST);
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        head.add(Theme.sectionHeader("Совпадения и история",
+                "Сравните пары, подтвердите или отклоните их. Решённые пары сохраняются в истории."), BorderLayout.WEST);
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 8));
         buttons.setOpaque(false);
         buttons.add(refreshButton);
         buttons.add(findAllButton);

@@ -43,7 +43,7 @@ public class StatePanel extends JPanel {
 
         errorLabel.setForeground(Theme.ERROR);
         retryButton.addActionListener(e -> retryAction.run());
-        add(centered(Theme.label("⚠ Не удалось загрузить данные", Theme.H2, Theme.ERROR), errorLabel, retryButton), ERROR);
+        add(centered(Theme.label("Не удалось загрузить данные", Theme.H2, Theme.ERROR), errorLabel, retryButton), ERROR);
         cards.show(this, LOADING);
     }
 

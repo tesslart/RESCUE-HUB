@@ -22,6 +22,21 @@
 - **История**: подтверждённые пары с датой подтверждения, а также отдельная вкладка отклонённых.
 - Состояния экранов: загрузка, результат, пустой список, ошибка с кнопкой «Повторить».
 
+## Оформление
+
+Тёмная тема на базе [FlatLaf](https://www.formdev.com/flatlaf/) и шрифта Inter: тёмно-синий фон,
+фиолетовый акцент, мятный второй цвет, скруглённые карточки и кнопки-«пилюли». Все цвета и шрифты
+собраны в одном классе `view/Theme.java`. Светлый вариант (спокойный светлый фон из требований)
+включается параметром запуска:
+
+```bash
+java -Drescuehub.theme=light -jar target/rescue-hub-1.0.0-all.jar
+```
+
+В IntelliJ: Run → Edit Configurations → VM options → `-Drescuehub.theme=light`.
+
+![Светлая тема](docs/screenshots/dashboard-light.png)
+
 | Каталог | Кандидаты и сравнение |
 |---|---|
 | ![Каталог](docs/screenshots/catalog.png) | ![Кандидаты](docs/screenshots/candidates.png) |

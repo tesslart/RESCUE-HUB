@@ -12,15 +12,20 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 
 /** Карточка со всеми признаками объявления (используется в подробностях и при сравнении). */
-class ReportCard extends JPanel {
+class ReportCard extends RoundedPanel {
 
     ReportCard(Report r, boolean showContact) {
-        super(new BorderLayout(0, 10));
+        super(new BorderLayout(0, 12));
         Theme.card(this);
 
         JPanel head = new JPanel(new BorderLayout(8, 0));
         head.setOpaque(false);
-        head.add(Theme.label(r.kind().label() + " · №" + r.id(), Theme.H2, Theme.TEXT), BorderLayout.WEST);
+        JPanel titles = new JPanel(new BorderLayout(0, 2));
+        titles.setOpaque(false);
+        titles.add(Theme.label(r.kind().label().toUpperCase() + " · " + r.species().label().toUpperCase(),
+                Theme.CAPTION, Theme.MINT), BorderLayout.NORTH);
+        titles.add(Theme.label("Объявление №" + r.id(), Theme.H2, Theme.TEXT), BorderLayout.CENTER);
+        head.add(titles, BorderLayout.WEST);
         JPanel badgeWrap = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 0, 0));
         badgeWrap.setOpaque(false);
         badgeWrap.add(Theme.statusBadge(r.status()));
@@ -48,8 +53,9 @@ class ReportCard extends JPanel {
         text.setLineWrap(true);
         text.setWrapStyleWord(true);
         text.setRows(3);
-        text.setBackground(Theme.BACKGROUND);
-        text.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        text.setBackground(Theme.SURFACE_2);
+        text.setForeground(Theme.TEXT);
+        text.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
         JPanel description = new JPanel(new BorderLayout(0, 4));
         description.setOpaque(false);
         description.add(Theme.label("Описание / комментарий", Theme.SMALL, Theme.MUTED), BorderLayout.NORTH);

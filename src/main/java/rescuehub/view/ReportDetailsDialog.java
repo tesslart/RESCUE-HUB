@@ -35,7 +35,7 @@ public class ReportDetailsDialog extends JDialog {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
         JPanel root = new JPanel(new BorderLayout(0, 12));
-        root.setBorder(BorderFactory.createEmptyBorder(16, 16, 12, 16));
+        root.setBorder(BorderFactory.createEmptyBorder(18, 18, 16, 18));
         root.add(new ReportCard(report, true), BorderLayout.CENTER);
 
         JPanel buttons = new JPanel(new BorderLayout());
