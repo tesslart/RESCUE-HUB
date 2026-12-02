@@ -21,10 +21,10 @@ import java.util.Map;
 /** Объявления: проверка полей, создание, редактирование, архивирование, каталог и показатели. */
 public class ReportService {
 
-    public static final int DESCRIPTION_MIN = 10;
-    public static final int DESCRIPTION_MAX = 500;
-    public static final int CONTACT_MIN = 3;
-    public static final int CONTACT_MAX = 80;
+    public static final int DESCRIPTION_MIN = ReportInput.DESCRIPTION_MIN;
+    public static final int DESCRIPTION_MAX = ReportInput.DESCRIPTION_MAX;
+    public static final int CONTACT_MIN = ReportInput.CONTACT_MIN;
+    public static final int CONTACT_MAX = ReportInput.CONTACT_MAX;
 
     private final TransactionManager tx;
     private final ReportRepository reports;
