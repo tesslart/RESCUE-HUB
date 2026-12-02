@@ -30,24 +30,30 @@
 
 ## Запуск
 
-Нужен **JDK 17 или новее** и **Maven 3.8+** (или IntelliJ IDEA, в которой Maven уже встроен).
-Зависимости (`sqlite-jdbc`, `junit-jupiter`) Maven скачает сам.
+Нужен только **JDK 17 или новее**. Устанавливать Maven не обязательно: в проекте есть
+Maven Wrapper (`mvnw` / `mvnw.cmd`), который при первом запуске сам скачает Maven и зависимости.
 
 ### Из командной строки
 
-```bash
-mvn package
+Windows (PowerShell, из папки проекта):
+
+```powershell
+.\mvnw.cmd package
 ```
+
+Linux / macOS:
+
+```bash
+./mvnw package
+```
+
+Затем:
 
 ```bash
 java -jar target/rescue-hub-1.0.0-all.jar
 ```
 
-Или без сборки jar:
-
-```bash
-mvn compile exec:java
-```
+Если Maven установлен глобально, вместо `mvnw` можно писать `mvn`.
 
 ### В IntelliJ IDEA
 
@@ -68,7 +74,7 @@ mvn compile exec:java
 ### Тесты
 
 ```bash
-mvn test
+./mvnw test
 ```
 
 ## Структура проекта
